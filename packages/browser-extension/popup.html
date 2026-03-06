@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ContextPilot</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 280px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 13px;
+      background: #1e1e2e;
+      color: #cdd6f4;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid #313244;
+    }
+
+    header h1 {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #6c7086;
+      flex-shrink: 0;
+    }
+    .dot.online { background: #a6e3a1; }
+    .dot.offline { background: #f38ba8; }
+
+    .status-text {
+      font-size: 11px;
+      color: #6c7086;
+      padding: 8px 16px 4px;
+    }
+
+    .section {
+      padding: 10px 16px;
+      border-bottom: 1px solid #313244;
+    }
+
+    .section:last-child {
+      border-bottom: none;
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    label span {
+      color: #cdd6f4;
+    }
+
+    label small {
+      display: block;
+      color: #6c7086;
+      font-size: 11px;
+      margin-top: 2px;
+    }
+
+    /* Toggle switch */
+    .toggle {
+      position: relative;
+      width: 34px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #45475a;
+      border-radius: 18px;
+      transition: background 0.2s;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      left: 3px;
+      top: 3px;
+      background: #cdd6f4;
+      border-radius: 50%;
+      transition: transform 0.2s;
+    }
+    input:checked + .slider { background: #89b4fa; }
+    input:checked + .slider::before { transform: translateX(16px); }
+
+    .project-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      background: #313244;
+      border: 1px solid #45475a;
+      border-radius: 4px;
+      color: #cdd6f4;
+      padding: 5px 8px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: #89b4fa;
+    }
+
+    button.save {
+      background: #89b4fa;
+      color: #1e1e2e;
+      border: none;
+      border-radius: 4px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.save:hover { background: #b4d0fa; }
+
+    footer {
+      padding: 8px 16px;
+      font-size: 11px;
+      color: #45475a;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="dot" id="statusDot"></div>
+    <h1>ContextPilot</h1>
+  </header>
+
+  <div class="status-text" id="statusText">Checking agent...</div>
+
+  <div class="section">
+    <label>
+      <div>
+        <span>Enable capture</span>
+        <small>Tab focus events (active &gt; 30s)</small>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="toggleEnabled" checked />
+        <span class="slider"></span>
+      </label>
+    </label>
+  </div>
+
+  <div class="section">
+    <label>
+      <div>
+        <span>Save highlights</span>
+        <small>Right-click selected text to save</small>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="toggleHighlights" />
+        <span class="slider"></span>
+      </label>
+    </label>
+  </div>
+
+  <div class="section">
+    <div style="margin-bottom:4px;color:#6c7086;font-size:11px">Project (auto-linked from VS Code)</div>
+    <div id="projectLabel" style="font-size:11px;margin-bottom:6px;color:#89b4fa">Detecting…</div>
+    <div class="project-row">
+      <input type="text" id="projectId" placeholder="or paste project ID manually" />
+      <button class="save" id="syncProject" title="Re-sync from VS Code">↺ Sync</button>
+      <button class="save" id="saveProject">Set</button>
+    </div>
+  </div>
+
+  <footer>Local only · no cloud · no telemetry</footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

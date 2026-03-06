@@ -1,0 +1,14 @@
+{
+  "name": "@contextpilot/browser-extension",
+  "version": "0.1.0",
+  "description": "ContextPilot browser extension — captures tab context for the local agent",
+  "private": true,
+  "scripts": {
+    "dev": "echo 'Load the extension from this directory in chrome://extensions (Developer mode)'",
+    "build": "esbuild src/background.js --bundle --outfile=dist/background.js --format=esm --platform=browser && esbuild src/content.js --bundle --outfile=dist/content.js --platform=browser",
+    "zip": "npm run build && cd dist && zip -r ../contextpilot-browser-ext.zip ."
+  },
+  "devDependencies": {
+    "esbuild": "^0.21.0"
+  }
+}

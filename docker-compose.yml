@@ -1,0 +1,58 @@
+# ContextPilot — Team Tier Only
+#
+# Free and Pro tiers use embedded LanceDB + diskcache (zero Docker required).
+# This file is ONLY needed for Team tier: shared PostgreSQL + Redis index
+# across multiple developers.
+#
+# Usage: docker compose up -d
+# Then set STORAGE_BACKEND=postgres in backend/.env
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: contextpilot
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-contextpilot}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./scripts/migrations:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d contextpilot"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  agent:
+    image: contextpilot/agent:latest
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      STORAGE_BACKEND: postgres
+      DATABASE_URL: postgresql+asyncpg://postgres:${DB_PASSWORD:-contextpilot}@postgres:5432/contextpilot
+      REDIS_URL: redis://redis:6379
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+    ports:
+      - "7723:7723"
+
+volumes:
+  pgdata:

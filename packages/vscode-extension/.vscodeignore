@@ -1,0 +1,26 @@
+# Source and build artifacts not needed in VSIX
+.vscode/**
+.github/**
+node_modules/**
+out/maps/**
+src/**
+tests/**
+**/*.test.ts
+**/*.map
+**/*.ts
+!**/*.d.ts
+tsconfig.json
+vitest.config.ts
+.eslintrc*
+.prettierrc*
+.editorconfig
+
+# Documentation and project files
+*.md
+!README.md
+ContextPilot_SystemDesign.md
+CHANGELOG.md
+
+# Misc
+.DS_Store
+Thumbs.db
